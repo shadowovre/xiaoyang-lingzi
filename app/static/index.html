@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小阳灵子 · 老人端</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body class="elder-body">
+  <!-- 登录遮罩 -->
+  <div id="login-mask" class="mask">
+    <div class="login-shell">
+      <section class="login-visual">
+        <div class="login-brand">
+          <img src="/static/img/logo.svg" alt="小阳灵子" class="logo" />
+          <div>
+            <span class="eyebrow">SUNSHINE CARE</span>
+            <h1>小阳灵子</h1>
+          </div>
+        </div>
+        <p class="login-slogan">向阳守护<br />每天按时吃药，有人陪着您</p>
+        <div class="login-points">
+          <div class="login-point"><b>01</b><span>拍一拍药盒<br />看懂用法和禁忌</span></div>
+          <div class="login-point"><b>02</b><span>说一句话<br />就能设置吃药提醒</span></div>
+          <div class="login-point"><b>03</b><span>到点会提醒<br />家人也能放心看到</span></div>
+        </div>
+        <p class="login-footnote">适老化大字版 · 支持语音输入与朗读</p>
+      </section>
+
+      <section class="login-card">
+        <div class="login-card-head">
+          <span class="eyebrow">WELCOME</span>
+          <h2>开始今天的用药照护</h2>
+          <p>登录后，小阳灵子会陪您一起记住每一次服药。</p>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="login">登录</button>
+          <button class="tab" data-tab="register">注册</button>
+        </div>
+        <form id="login-form" class="form">
+          <label>账号<input id="login-username" autocomplete="username" placeholder="请输入账号" required /></label>
+          <label>密码<input id="login-password" type="password" autocomplete="current-password" placeholder="请输入密码" required /></label>
+          <button type="submit" class="btn primary big">登 录</button>
+          <div class="demo-accounts">
+            <button type="button" class="btn ghost" id="quick-elder">一键体验老人端（陈奶奶）</button>
+            <button type="button" class="btn ghost" id="quick-family">进入家属端（女儿陈晓梅）</button>
+          </div>
+        </form>
+        <form id="register-form" class="form hidden">
+          <label>账号<input id="reg-username" placeholder="2-32 位账号" required /></label>
+          <label>密码<input id="reg-password" type="password" placeholder="至少 6 位" minlength="6" required /></label>
+          <label>姓名<input id="reg-fullname" placeholder="怎么称呼您" /></label>
+          <label>身份
+            <select id="reg-role"><option value="elder">老人 / 自己使用</option><option value="family">家属 / 远程关心</option></select>
+          </label>
+          <label id="reg-link-wrap" class="hidden">绑定老人账号<input id="reg-link" placeholder="例如 chen" /></label>
+          <button type="submit" class="btn primary big">注册并登录</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- 主界面：顶部导航 + 三栏照护工作台 -->
+  <div id="app" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="/static/img/logo.svg" alt="小阳灵子" class="logo-sm" />
+        <div>
+          <div class="app-name">小阳灵子</div>
+          <div class="app-sub">居家用药照护台</div>
+        </div>
+      </div>
+
+      <nav class="top-steps" aria-label="今日用药流程">
+        <span class="step-pill active"><i>1</i>看今日安排</span>
+        <span class="step-pill"><i>2</i>拍药盒 / 问用法</span>
+        <span class="step-pill"><i>3</i>到点打卡</span>
+      </nav>
+
+      <div class="topbar-user">
+        <div class="hello">
+          <b id="user-name">—</b>
+          <span>今天也要按时吃药哦</span>
+        </div>
+        <span id="mode-badge" class="badge">—</span>
+      </div>
+    </header>
+
+    <section class="sun-strip">
+      <div class="sun-strip-main">
+        <span class="sun-disc"></span>
+        <div>
+          <b>今日阳光提醒</b>
+          <span>按计划服药，吃完记得点一下“打卡”，小阳灵子就记下了。</span>
+        </div>
+      </div>
+      <div class="sun-strip-actions">
+        <span class="progress-pill" id="today-progress">今日已完成 — / —</span>
+        <button id="btn-test-remind" class="btn warm small">模拟到点提醒</button>
+        <label class="switch" title="回答自动语音朗读">
+          <input type="checkbox" id="tts-toggle" checked /><span></span> 自动朗读
+        </label>
+        <span id="ws-dot" class="ws-dot" title="实时提醒连接状态">● 实时提醒未连接</span>
+      </div>
+    </section>
+
+    <main class="elder-grid">
+      <!-- 左栏：今日服药时间轴 -->
+      <section class="panel schedule-panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">TODAY</span>
+            <h2>今日服药时间轴</h2>
+          </div>
+          <span class="pill-count" id="schedule-count">— 项</span>
+        </div>
+        <ul id="schedule-list" class="timeline"><li class="muted">加载中…</li></ul>
+        <div class="panel-note">吃完药点一下“打卡”，小阳灵子就知道了</div>
+      </section>
+
+      <!-- 中栏：智能体对话工作区 -->
+      <section class="panel chat-panel">
+        <div class="chat-head">
+          <div class="assistant-id">
+            <span class="avatar-sun">阳</span>
+            <div>
+              <h2>和小阳灵子说</h2>
+              <p>拍药盒、问用法、设提醒，都可以直接说</p>
+            </div>
+          </div>
+          <span class="live-pill">在线陪伴</span>
+        </div>
+
+        <div id="chat-box" class="chat-box"></div>
+
+        <div class="quick-panel">
+          <div class="quick-title">可以这样问我</div>
+          <div class="quick-row" id="quick-row">
+            <button class="chip" data-text="今天该吃什么药？">今天该吃什么药？</button>
+            <button class="chip" data-text="每天8点提醒我吃降压药，每次1片">每天8点提醒我吃药</button>
+            <button class="chip" data-text="我最近按时吃药了吗？">我按时吃药了吗？</button>
+            <button class="chip" data-text="布洛芬有什么禁忌和注意事项？">吃布洛芬要注意什么？</button>
+            <button class="chip" data-text="我吃过药了">我吃过药了</button>
+          </div>
+        </div>
+
+        <div class="composer">
+          <button id="btn-mic" class="mic" title="按一下开始说话">🎤<span>按住说话</span></button>
+          <input id="input" type="text" placeholder="说点什么，比如：每天8点提醒我吃降压药…" autocomplete="off" />
+          <button id="btn-send" class="btn primary send">发送</button>
+        </div>
+        <div id="voice-tip" class="voice-tip"></div>
+      </section>
+
+      <!-- 右栏：药盒识别 + 我的药箱 -->
+      <aside class="right-rail">
+        <section class="panel scan-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">SCAN</span>
+              <h2>药盒识别</h2>
+            </div>
+          </div>
+          <div class="scan-drop">
+            <div class="scan-icon">📷</div>
+            <p>把药盒正面拍清楚<br />我来看看是什么药、怎么吃</p>
+            <button id="btn-camera" class="btn primary big">拍药盒 / 传照片</button>
+            <input id="file-input" type="file" accept="image/*" hidden />
+          </div>
+          <div class="demo-label">没有药盒？用样例试一试</div>
+          <div class="demo-row">
+            <button class="demo-card demo-upload" data-file="demo_阿莫西林胶囊.png">
+              <img src="/static/img/demo_阿莫西林胶囊.png" alt="阿莫西林胶囊样例" />
+              <span><b>阿莫西林</b><small>点一下识别</small></span>
+            </button>
+            <button class="demo-card demo-upload" data-file="demo_布洛芬缓释胶囊.png">
+              <img src="/static/img/demo_布洛芬缓释胶囊.png" alt="布洛芬缓释胶囊样例" />
+              <span><b>布洛芬</b><small>点一下识别</small></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel plans-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">MEDICINE BOX</span>
+              <h2>我的药箱</h2>
+            </div>
+            <span class="pill-count" id="plan-count">— 种</span>
+          </div>
+          <ul id="plan-list" class="plans"><li class="muted">加载中…</li></ul>
+        </section>
+
+        <div class="rail-links">
+          <a href="/family" class="link">家属端入口 →</a>
+          <a href="/docs" target="_blank" class="link">API 文档</a>
+          <button id="btn-logout" class="link danger">退出登录</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 提醒弹窗 -->
+  <div id="remind-mask" class="mask hidden">
+    <div class="remind-card">
+      <div class="remind-icon">⏰</div>
+      <div class="remind-title" id="remind-title">小阳灵子提醒您：该吃药啦</div>
+      <div class="remind-text" id="remind-text"></div>
+      <div class="remind-actions">
+        <button id="btn-taken" class="btn primary big">我已经吃了</button>
+        <button id="btn-dismiss" class="btn ghost big">稍后再说</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

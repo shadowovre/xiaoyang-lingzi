@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小阳灵子 · 家属端</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body class="family-body">
+  <div class="family-shell">
+    <header class="family-topbar">
+      <div class="family-brand">
+        <img src="/static/img/logo.svg" alt="小阳灵子" class="logo-sm" />
+        <div>
+          <div class="app-name">小阳灵子</div>
+          <div class="app-sub">家属关怀台 · 远程安心陪伴</div>
+        </div>
+      </div>
+      <div class="family-top-actions">
+        <span class="sync-chip"><span class="sync-dot"></span>每 15 秒同步 <span id="refresh-tip"></span></span>
+        <a class="link" href="/">← 老人端</a>
+        <button class="link danger" id="btn-logout">退出登录</button>
+      </div>
+    </header>
+
+    <section class="family-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">FAMILY CARE SPACE</span>
+        <h1><span id="elder-name">—</span> 的用药关怀</h1>
+        <p>这里同步显示老人端的服药记录。按时服药是日常，漏服提醒会第一时间亮在这里。</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span>近 7 天按时服药率</span>
+          <b><span id="c-rate">—</span><small>%</small></b>
+        </div>
+        <div class="hero-stat">
+          <span>今日已服</span>
+          <b><span id="c-today">—</span><small>次</small></b>
+        </div>
+        <div class="hero-stat">
+          <span>今日待办</span>
+          <b><span id="c-todo">—</span><small>次</small></b>
+        </div>
+        <div class="hero-stat">
+          <span>在用药品 / 计划</span>
+          <b><span id="c-plans">—</span><small>个</small></b>
+        </div>
+      </div>
+    </section>
+
+    <main class="family-grid">
+      <!-- 左侧：老人档案卡 + 风险提醒 -->
+      <aside class="family-side-col">
+        <section class="panel patient-card">
+          <div class="avatar-ring"><span id="avatar-text">陈</span></div>
+          <span class="eyebrow">MY ELDER</span>
+          <h2 id="patient-name">—</h2>
+          <p class="patient-meta" id="patient-meta">老人 · 已绑定家属</p>
+
+          <div class="adherence-ring" id="adherence-ring" style="--rate:0">
+            <div class="ring-inner">
+              <b id="ring-value">—</b>
+              <span>7 天按时率</span>
+            </div>
+          </div>
+
+          <div class="mini-facts">
+            <div><span>今日完成</span><b id="side-today">—</b></div>
+            <div><span>还需完成</span><b id="side-todo">—</b></div>
+          </div>
+          <p class="patient-tip">您的一份关注，就是老人坚持服药的动力。</p>
+        </section>
+
+        <section class="panel alerts-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">ALERT</span>
+              <h2>需要关注</h2>
+            </div>
+          </div>
+          <ul class="alerts" id="alerts"><li class="ok">暂无异常，老人用药情况良好</li></ul>
+        </section>
+      </aside>
+
+      <!-- 中间：7 天节律 + 今日时间轴 + 用药计划 -->
+      <section class="family-main-col">
+        <section class="panel trend-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">7-DAY RHYTHM</span>
+              <h2>近 7 天服药节律</h2>
+            </div>
+            <div class="legend">
+              <span><i class="legend-dot normal"></i>已完成</span>
+              <span><i class="legend-dot low"></i>低于 80%</span>
+            </div>
+          </div>
+          <div class="bars" id="bars"></div>
+        </section>
+
+        <section class="panel today-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">TODAY</span>
+              <h2>今日服药时间轴</h2>
+            </div>
+            <span class="pill-count" id="today-summary">—</span>
+          </div>
+          <div class="today-timeline" id="today-body"></div>
+        </section>
+
+        <section class="panel family-plans">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">MEDICATION PLAN</span>
+              <h2>正在执行的服药计划</h2>
+            </div>
+          </div>
+          <div class="plan-cards" id="plans-body"></div>
+        </section>
+      </section>
+
+      <!-- 右侧：最近打卡动态 -->
+      <aside class="family-side-col">
+        <section class="panel logs-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">ACTIVITY</span>
+              <h2>最近打卡</h2>
+            </div>
+          </div>
+          <ul class="log-feed" id="logs-body"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/js/family.js"></script>
+</body>
+</html>
